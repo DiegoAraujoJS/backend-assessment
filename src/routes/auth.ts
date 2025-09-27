@@ -7,6 +7,12 @@ const router = Router();
 
 router.post("/register", async (req, res) => {
   const { email, password } = req.body;
+
+  // 1. Check if email is valid. We cannot accept strings in non-email format.
+  if (typeof email !== "string" || !email.match(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)) {
+    return res.status(400).json({error: "Email field is not a valid email"})
+  }
+
   const hashed = await bcrypt.hash(password, 10);
 
   try {
