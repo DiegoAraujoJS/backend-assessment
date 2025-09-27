@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    restart: always
+    ports:
+      - "4000:4000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:mysecretpassword@db:5432/postgres
+      - JWT_SECRET=topsecret
+  db:
+    build:
+      context: .
+      dockerfile: PostgreDockerfile
+    container_name: my_postgres_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: mysecretpassword
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
