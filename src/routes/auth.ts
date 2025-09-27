@@ -8,6 +8,11 @@ const router = Router();
 router.post("/register", async (req, res) => {
   const { email, password } = req.body;
 
+  // 3. Check for missing fields.
+  if (!email || !password) {
+    return res.status(400).json({error: "Email or password fields missing"})
+  }
+
   // 1. Check if email is valid. We cannot accept strings in non-email format.
   if (typeof email !== "string" || !email.match(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)) {
     return res.status(400).json({error: "Email field is not a valid email"})
@@ -33,6 +38,11 @@ router.post("/register", async (req, res) => {
 
 router.post("/login", async (req, res) => {
   const { email, password } = req.body;
+
+  // 3. Check for missing fields.
+  if (!email || !password) {
+    return res.status(400).json({error: "email or password fields missing"})
+  }
   const result = await pool.query("SELECT * FROM users WHERE email = $1", [
     email,
   ]);
