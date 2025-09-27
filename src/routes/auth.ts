@@ -25,7 +25,7 @@ router.post("/register", async (req, res) => {
       "INSERT INTO users (email, password) VALUES ($1, $2)",
       [email, hashed]
     );
-    res.status(201).json({ message: "User registered" });
+    res.status(200).json({ message: "User registered" });
   } catch (err) {
     // 2. Bug: We are returing "User already exists" when there is any type of error. We should narrow the error down and return that accordingly.
     if (err && typeof err === "object" && 'detail' in err && typeof err.detail === "string" && err.detail.match(/Key.*already exists/)) {
@@ -64,7 +64,7 @@ router.post("/login", async (req, res) => {
   const isValid = bcrypt.compare(password, user.password); 
   if (!isValid) return res.status(401).json({ error: "Invalid credentials" });
 
-  const token = jwt.sign({ id: user.id }, process.env.JWT_SECERT!, {
+  const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET!, {
     expiresIn: "1h",
   });
 
