@@ -22,7 +22,12 @@ router.post("/register", async (req, res) => {
     );
     res.status(201).json({ message: "User registered" });
   } catch (err) {
-    res.status(400).json({ error: "User already exists" });
+    // 2. Bug: We are returing "User already exists" when there is any type of error. We should narrow the error down and return that accordingly.
+    if (err && typeof err === "object" && 'detail' in err && typeof err.detail === "string" && err.detail.match(/Key.*already exists/)) {
+      res.status(400).json({ error: "User already exists" });
+    } else {
+	    res.status(500).json({ error: "Something went wrong" });
+    }
   }
 });
 
