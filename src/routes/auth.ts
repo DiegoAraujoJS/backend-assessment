@@ -36,6 +36,8 @@ router.post("/register", async (req, res) => {
   }
 });
 
+const users_cache: {[k: string]: Date} = {}
+
 router.post("/login", async (req, res) => {
   const { email, password } = req.body;
 
@@ -43,6 +45,15 @@ router.post("/login", async (req, res) => {
   if (!email || !password) {
     return res.status(400).json({error: "email or password fields missing"})
   }
+
+  // 4. Add a security validation against a brute force attack.
+  const now = new Date()
+  if (email in users_cache && Math.abs(now.getTime() - users_cache[email].getTime()) < 3000) {
+    return res.status(400).json({error: "Unauthoraized: too many attempts to login"})
+  }
+
+  users_cache[email] = new Date()
+
   const result = await pool.query("SELECT * FROM users WHERE email = $1", [
     email,
   ]);
